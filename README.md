@@ -73,6 +73,5 @@ The first version did not learn to track. These changes made it work:
 
 ## Limitations
 
-- Simulation only, with one fixed trajectory: the policy is not tested on paths it has not seen.
 - Joint-velocity control with no model of motor dynamics or delays.
 - The arm reaches the path in about 0.3 s from a fixed home pose; other starting poses are not tested.
