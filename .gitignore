@@ -1,0 +1,4 @@
+__pycache__/
+logs/
+models/*
+!models/best_model.zip

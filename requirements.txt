@@ -1,5 +1,8 @@
-gymnasium==0.29.1
-pybullet==3.2.5
-stable-baselines3==2.2.1
-numpy==1.26.4
-matplotlib==3.8.2
+gymnasium>=1.0
+pybullet>=3.2.6
+stable-baselines3>=2.3
+torch>=2.2
+numpy>=1.26
+matplotlib>=3.8
+imageio>=2.31
+tensorboard>=2.15

@@ -1,21 +1,32 @@
-from stable_baselines3 import PPO
-from stable_baselines3.common.env_checker import check_env
-from stable_baselines3.common.callbacks import EvalCallback
-from env import TrajectoryTrackingEnv
+import argparse
 import os
 
+import torch
+
+from stable_baselines3 import PPO
+from stable_baselines3.common.callbacks import EvalCallback
+from stable_baselines3.common.env_checker import check_env
+from stable_baselines3.common.monitor import Monitor
+
+from env import TrajectoryTrackingEnv
+
+
 def main():
-    # Setup directories
+    parser = argparse.ArgumentParser(description="Train a PPO policy for 3D end-effector tracking")
+    parser.add_argument("--timesteps", type=int, default=500_000)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--noise", type=float, default=0.005, help="end-effector observation noise std (m)")
+    args = parser.parse_args()
+    torch.set_num_threads(1)  # a small MLP trains faster single-threaded on CPU
+
     models_dir = "models"
     logs_dir = "logs"
     os.makedirs(models_dir, exist_ok=True)
     os.makedirs(logs_dir, exist_ok=True)
 
-    # Initialize Environment
-    env = TrajectoryTrackingEnv(render_mode=None, noise_std=0.005)
-    check_env(env) # Validate standard Gym API
+    env = Monitor(TrajectoryTrackingEnv(render_mode=None, noise_std=args.noise))
+    check_env(env.unwrapped)  # validate the Gymnasium API
 
-    # Define PPO model
     model = PPO(
         "MlpPolicy",
         env,
@@ -23,25 +34,27 @@ def main():
         learning_rate=3e-4,
         n_steps=2048,
         batch_size=64,
-        tensorboard_log=logs_dir
+        seed=args.seed,
+        tensorboard_log=logs_dir,
     )
 
-    # Callback to save best model
-    eval_env = TrajectoryTrackingEnv(render_mode=None, noise_std=0.0)
+    # Separate evaluation env (its own PyBullet client); saves the best policy
+    eval_env = Monitor(TrajectoryTrackingEnv(render_mode=None, noise_std=args.noise))
     eval_callback = EvalCallback(
-        eval_env, 
+        eval_env,
         best_model_save_path=models_dir,
-        log_path=logs_dir, 
-        eval_freq=5000,
-        deterministic=True, 
-        render=False
+        log_path=logs_dir,
+        eval_freq=10_000,
+        n_eval_episodes=5,
+        deterministic=True,
+        render=False,
     )
 
     print("Starting training...")
-    model.learn(total_timesteps=500_000, callback=eval_callback)
-    
+    model.learn(total_timesteps=args.timesteps, callback=eval_callback)
     model.save(f"{models_dir}/final_model")
     print("Training complete.")
+
 
 if __name__ == "__main__":
     main()

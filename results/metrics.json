@@ -1,0 +1,10 @@
+{
+  "episodes": 20,
+  "observation_noise_m": 0.005,
+  "episodes_completed": 20,
+  "mean_error_cm": 2.5636560635814374,
+  "rms_error_cm": 4.000443390876007,
+  "max_error_cm": 24.23476318334127,
+  "mean_error_after_2s_cm": 2.0607524629574665,
+  "p95_error_after_2s_cm": 7.730688211231899
+}
